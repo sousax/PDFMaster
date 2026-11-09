@@ -13,7 +13,7 @@ Ferramentas de PDF no estilo iLovePDF que rodam inteiramente no navegador. Os ar
 
 ### Limitações
 
-- **Proteger PDF não criptografa o arquivo.** O pdf-lib não tem suporte a criptografia, então essa ferramenta só grava uma marca nos metadados. Para proteger um PDF com senha de verdade, use outra ferramenta.
+- Não há proteção por senha: o pdf-lib não suporta criptografia de PDF.
 - A conversão de Word para PDF passa pelo HTML gerado pelo mammoth.js e mantém só texto e formatação básica.
 
 ## Tecnologias

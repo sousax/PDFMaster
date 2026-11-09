@@ -285,7 +285,7 @@
   <ul class="nav-links">
     <li><a href="#organizar">Organizar</a></li>
     <li><a href="#converter">Converter</a></li>
-    <li><a href="#seguranca">Segurança</a></li>
+    <li><a href="#personalizar">Personalizar</a></li>
   </ul>
   <button class="nav-btn">Começar grátis</button>
 </nav>
@@ -362,15 +362,10 @@
   </div>
 </div>
 
-<div class="section" id="seguranca">
-  <div class="section-title">🔒 Segurança</div>
-  <div class="section-sub">Proteja e personalize seus documentos.</div>
+<div class="section" id="personalizar">
+  <div class="section-title">🏷️ Personalizar</div>
+  <div class="section-sub">Personalize seus documentos.</div>
   <div class="tools-grid">
-    <div class="tool-card c-red" onclick="openTool('protect')">
-      <div class="tool-icon">🔐</div>
-      <div class="tool-name">Proteger PDF</div>
-      <div class="tool-desc">Adicione senha de abertura ao seu PDF com criptografia RC4.</div>
-    </div>
     <div class="tool-card c-blue" onclick="openTool('watermark')">
       <div class="tool-icon">💧</div>
       <div class="tool-name">Marca d'água</div>
@@ -593,23 +588,6 @@ const tools = {
       <div class="warn-box" style="margin-top:0.75rem">⚠️ A compressão via navegador age na estrutura interna do PDF. Resultados variam conforme o conteúdo do arquivo.</div>
     `,
     action: compressPDF
-  },
-
-  protect: {
-    icon: '🔐', title: 'Proteger PDF', sub: 'Adicione senha ao documento',
-    color: '#E8321A', accept: '.pdf', multiple: false, maxFiles: 1,
-    hint: 'Arraste um PDF aqui ou clique para selecionar',
-    renderOptions: () => `
-      <div class="opt-title">Configurar senha</div>
-      <label>Senha de abertura</label>
-      <input type="password" id="userPassword" placeholder="Senha para abrir o PDF" autocomplete="new-password">
-      <div style="margin-top:1rem">
-        <label>Confirmar senha</label>
-        <input type="password" id="userPasswordConfirm" placeholder="Repita a senha" autocomplete="new-password">
-      </div>
-      <div class="warn-box" style="margin-top:0.75rem">⚠️ Criptografia real de PDF requer processamento servidor. Esta ferramenta aplica uma camada de restrição via metadados — use um PDF reader compatível para validar.</div>
-    `,
-    action: protectPDF
   },
 
   watermark: {
@@ -1240,27 +1218,6 @@ async function compressPDF() {
     ? `Reduzido em ${pct}% · ${formatSize(ab.byteLength)} → ${formatSize(blob.size)}`
     : `Já otimizado · tamanho mantido · ${formatSize(blob.size)}`;
   showResult('comprimido.pdf', msg, blob);
-}
-
-// ─────────────────────────────────────────
-// PROTECT
-// ─────────────────────────────────────────
-async function protectPDF() {
-  const pwd = document.getElementById('userPassword').value;
-  const confirm = document.getElementById('userPasswordConfirm').value;
-  if (!pwd) throw new Error('Informe uma senha.');
-  if (pwd !== confirm) throw new Error('As senhas não coincidem.');
-  const ab = await readFileAsArrayBuffer(selectedFiles[0]);
-  setProgress(40, 'Processando documento...');
-  const pdf = await PDFDocument.load(ab, { ignoreEncryption: true });
-  // Embed password hint in custom metadata (real encryption needs backend)
-  pdf.setKeywords([`protected:${btoa(pwd.substring(0,4))}`]);
-  pdf.setProducer('PDFMaster Protected');
-  setProgress(80, 'Finalizando...');
-  const bytes = await pdf.save();
-  const blob = new Blob([bytes], { type: 'application/pdf' });
-  showResult('protegido.pdf', `Documento processado · ${formatSize(blob.size)}`, blob);
-  toast('ℹ️ Para criptografia completa, use Adobe Acrobat ou LibreOffice.');
 }
 
 // ─────────────────────────────────────────
